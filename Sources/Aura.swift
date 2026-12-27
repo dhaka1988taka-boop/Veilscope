@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 private struct AuraReading { let name: String; let color: Color; let meaning: String }
 private let AURAS: [AuraReading] = [
@@ -14,6 +15,7 @@ private let AURAS: [AuraReading] = [
 struct AuraView: View {
     @State private var reading: AuraReading? = nil
     @State private var anomaly = false
+    @State private var position: AVCaptureDevice.Position = .front
 
     var body: some View {
         VStack(spacing: 14) {
@@ -21,7 +23,7 @@ struct AuraView: View {
             ZStack(alignment: .bottom) {
                 CameraGate(tint: Ink.violet) {
                     ZStack {
-                        CameraPreview(position: .front).ignoresSafeArea(edges: .horizontal)
+                        CameraPreview(position: position).id(position).ignoresSafeArea(edges: .horizontal)
                         TimelineView(.animation) { timeline in
                             let t = timeline.date.timeIntervalSinceReferenceDate
                             let breathe = 0.85 + 0.25 * (0.5 + 0.5 * sin(t * 1.4))
@@ -45,6 +47,21 @@ struct AuraView: View {
                         }
                     }
                 }
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button(action: { position = (position == .front ? .back : .front) }) {
+                            Text(position == .front ? "⟲ FRONT" : "⟲ BACK")
+                                .font(.mono(12, .bold)).foregroundColor(Ink.text)
+                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .background(Ink.bg.opacity(0.7))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Ink.violet, lineWidth: 1))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    Spacer()
+                }
+                .padding(14)
                 if let a = reading {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(a.name) aura").font(.mono(20, .bold)).foregroundColor(a.color)
