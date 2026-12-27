@@ -1,7 +1,7 @@
 import SwiftUI
 import CoreLocation
 
-private struct Plane: Identifiable { let id = UUID(); let call: String; let country: String; let altKm: Double; let heading: Double; let km: Double }
+struct Plane: Identifiable { let id = UUID(); let call: String; let country: String; let altKm: Double; let heading: Double; let km: Double }
 
 final class SkyModel: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var loading = false
@@ -76,8 +76,9 @@ final class SkyModel: NSObject, ObservableObject, CLLocationManagerDelegate {
         }
         list.sort { $0.km < $1.km }
         let top = Array(list.prefix(6))
+        let fIss = iss, fVis = vis, fErr = err
         await MainActor.run {
-            self.issKm = iss; self.issVisible = vis; self.planes = top; self.error = err; self.loading = false
+            self.issKm = fIss; self.issVisible = fVis; self.planes = top; self.error = fErr; self.loading = false
         }
     }
 }
