@@ -1,0 +1,37 @@
+name: Build Veilscope Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/build-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" || true
+      - name: Create release signing key
+        run: |
+          keytool -genkeypair -v -keystore android/app/veilscope-release.keystore \
+            -alias veilscope -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass veilscope2026 -keypass veilscope2026 \
+            -dname "CN=VillageToone, O=NorthStar Trade Links LLC, L=Eau Claire, ST=WI, C=US"
+      - name: Build the app
+        working-directory: android
+        env: { VCODE: '${{ github.run_number }}' }
+        run: gradle assembleRelease bundleRelease --no-daemon
+      - name: Publish the APK
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Veilscope.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab Veilscope.aab
+          gh release delete veilscope-android --yes --cleanup-tag || true
+          gh release create veilscope-android Veilscope.apk Veilscope.aab --title "Veilscope for Android" --notes "APK: install directly. AAB: for Google Play."
