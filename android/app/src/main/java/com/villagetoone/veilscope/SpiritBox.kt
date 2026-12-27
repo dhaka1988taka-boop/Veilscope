@@ -83,7 +83,7 @@ fun SpiritBoxScreen() {
             )
             Spacer(Modifier.height(20.dp))
             Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) {
-                AnimatedVisibility(word.isNotEmpty() && scanning) {
+                if (word.isNotEmpty() && scanning) {
                     Text(
                         word.uppercase(),
                         color = Ink.accent, fontFamily = Mono, fontSize = 46.sp,
