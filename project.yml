@@ -1,0 +1,29 @@
+name: Veilscope
+options:
+  bundleIdPrefix: com.villagetoone
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Veilscope:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.villagetoone.veilscope
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Veilscope
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {UIColorName: ""}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: Veilscope records audio for the EVP recorder.
+        NSCameraUsageDescription: Veilscope uses the camera for the night-vision and aura views.
+        NSLocationWhenInUseUsageDescription: Veilscope uses your location to find planes, satellites and the ISS overhead.
