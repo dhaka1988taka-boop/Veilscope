@@ -16,6 +16,7 @@ struct AuraView: View {
     @State private var reading: AuraReading? = nil
     @State private var anomaly = false
     @State private var position: AVCaptureDevice.Position = .front
+    @StateObject private var cam = CameraController()
 
     var body: some View {
         VStack(spacing: 14) {
@@ -23,7 +24,7 @@ struct AuraView: View {
             ZStack(alignment: .bottom) {
                 CameraGate(tint: Ink.violet) {
                     ZStack {
-                        CameraPreview(position: position).id(position).ignoresSafeArea(edges: .horizontal)
+                        CameraPreview(position: position, controller: cam).id(position).ignoresSafeArea(edges: .horizontal)
                         TimelineView(.animation) { timeline in
                             let t = timeline.date.timeIntervalSinceReferenceDate
                             let breathe = 0.85 + 0.25 * (0.5 + 0.5 * sin(t * 1.4))
@@ -48,7 +49,8 @@ struct AuraView: View {
                     }
                 }
                 VStack {
-                    HStack {
+                    HStack(alignment: .top) {
+                        CameraControls(controller: cam, tint: Ink.violet)
                         Spacer()
                         Button(action: { position = (position == .front ? .back : .front) }) {
                             Text(position == .front ? "⟲ FRONT" : "⟲ BACK")

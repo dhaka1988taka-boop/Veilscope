@@ -4,6 +4,7 @@ private enum VMode: String, CaseIterable { case thermal = "Thermal", night = "Ni
 
 struct CameraView: View {
     @State private var mode: VMode = .thermal
+    @StateObject private var cam = CameraController()
 
     var body: some View {
         VStack(spacing: 14) {
@@ -11,10 +12,18 @@ struct CameraView: View {
             ZStack {
                 CameraGate(tint: Ink.cyan) {
                     ZStack {
-                        CameraPreview(position: .back).ignoresSafeArea(edges: .horizontal)
+                        CameraPreview(position: .back, controller: cam).ignoresSafeArea(edges: .horizontal)
                         overlay
                         // reticle
                         Circle().stroke(Ink.accent.opacity(0.6), lineWidth: 2).frame(width: 52, height: 52)
+                        VStack {
+                            HStack {
+                                CameraControls(controller: cam, tint: Ink.cyan)
+                                Spacer()
+                            }
+                            Spacer()
+                        }
+                        .padding(14)
                     }
                 }
             }
